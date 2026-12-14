@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#171512" />
+<meta name="application-name" content="小説部チャット" />
+<meta name="apple-mobile-web-app-title" content="小説部チャット" />
+<meta property="og:title" content="小説部チャット" />
+<meta property="og:site_name" content="小説部チャット" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" href="image/icon.png" />
+<link rel="apple-touch-icon" href="image/icon.png" />
+<title>小説部チャット</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-char="souta">
+<div id="edge"></div>
+<div class="layout">
+  <aside class="sidebar" aria-label="ミッションとキャラクター">
+    <header class="site-head">
+      <h1 class="site-title">小説部チャット</h1>
+    </header>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="キャラクター切り替え"></nav>
+    <div id="allclear">全員クリア達成 ― 真エンディング「神罪閣下製作委員会 小説部」
+      <div class="allfaces">
+        <img src="image/souta.webp" alt="ソウタ" style="object-position:47% 26%" />
+        <img src="image/haruto.webp" alt="ハルト" style="object-position:48% 32%" />
+        <img src="image/yuma.webp" alt="悠真" style="object-position:50% 30%" />
+        <img src="image/minato.webp" alt="湊" style="object-position:50% 30%" />
+      </div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <div class="profile">
+          <span class="thumb" id="thumb"><img id="thumb-img" src="image/souta.webp" alt="" /></span>
+          <div class="pmeta">
+            <div class="prow"><span class="who" id="p-who"></span><span class="mood" id="p-mood"></span><span class="you" id="p-you"></span></div>
+            </div>
+          <button type="button" class="reset" id="reset">最初から</button>
+        </div>
+        <div class="pcap" id="p-cap"></div>
+        <div class="meters" id="meters"></div>
+      </div>
+      <div class="gimmick" id="gimmick"></div>
+    </div>
+  </aside>
+  <main class="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="dock">
+      <div id="ended-note"></div>
+      <div class="chips" id="actions"></div>
+      <div class="chips" id="chips"></div>
+      <form class="sendrow" id="form">
+        <input id="input" type="text" placeholder="メッセージを入力…" autocomplete="off" enterkeyhint="send" />
+        <button id="send" type="submit">送信</button>
+      </form>
+    </div>
+  </main>
+</div>
+<div id="ending" role="dialog" aria-modal="true"><div class="endcard" id="endcard"></div></div>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

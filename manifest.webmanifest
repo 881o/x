@@ -1,0 +1,19 @@
+{
+  "name": "小説部チャット",
+  "short_name": "小説部チャット",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171512",
+  "theme_color": "#171512",
+  "icons": [
+    {
+      "src": "image/icon.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
