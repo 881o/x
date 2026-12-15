@@ -269,7 +269,7 @@ function renderDock(){
   });
   $("input").disabled = !!st.ended;
   $("send").disabled = !!(st.ended || st.busy);
-  $("input").placeholder = st.ended ? "この関係は終わってしまった…" : CHARS[cur].player+"として"+CHARS[cur].short+"にメッセージ…";
+  $("input").placeholder = st.ended ? "完了済み" : CHARS[cur].short+"にメッセージを送る";
   var note = $("ended-note");
   if (st.ended){
     note.style.display = "block";
