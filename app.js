@@ -534,3 +534,25 @@ if ("serviceWorker" in navigator && location.protocol !== "file:"){
     .then(function(reg){ if (reg) return reg.update(); })
     .catch(function(){});
 }
+
+/* iOS Safari ではキーボードを出しても dvh が縮まないため、
+   visualViewport の高さをレイアウトに反映する（キーボード表示中のみ）。 */
+;(function () {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  const sync = () => {
+    const kb = window.innerHeight - vv.height;
+    if (kb > 100 && vv.scale < 1.01) {
+      root.style.setProperty("--app-h", vv.height + "px");
+      if (vv.offsetTop) window.scrollTo(0, 0);
+      const log = document.getElementById("log");
+      if (log) log.scrollTop = log.scrollHeight;
+    } else {
+      root.style.removeProperty("--app-h");
+    }
+  };
+  vv.addEventListener("resize", sync);
+  vv.addEventListener("scroll", sync);
+  sync();
+})();
