@@ -59,6 +59,7 @@ function renderTabs(){
   });
   var allClear = ORDER.every(function(id){ return state[id].ended==="clear"; });
   $("allclear").className = allClear ? "show" : "";
+  if (allClear && !$("bonus").dataset.bound){ $("bonus").dataset.bound = "1"; $("bonus").addEventListener("click", showBonus); }
 }
 
 /* ゲージは一度だけ組み立て、以降は値だけ更新する（再構築でバーが飛ばないように） */
@@ -338,7 +339,7 @@ function renderChoices(id){
     btn.addEventListener("click", function(){
       var st = state[id];
       if (st.busy || st.ended) return;
-      st.pending = false;
+      st.pending = false; st.lastCause = "event";
       st.turns++; st.idleCount = 0;
       push(id,"me",ch.t);
       reply(id, ch.r, ch.g, ch.b, 3);
@@ -360,6 +361,7 @@ function send(text){
     if (m){ intent = INTENTS[i]; break; }
   }
   if (!intent) intent = {k:"fallback", g:2, b:1};
+  st.lastCause = intent.k;
   var g = intent.g, b = intent.b;
   if (id==="souta" && intent.k==="apology") b = -4; /* ソウタは謝っても収まりにくい */
   if (id==="haruto" && intent.k==="jealous") b = 16;
@@ -375,6 +377,7 @@ function doAction(i){
   if (st.busy || st.ended) return;
   st.idleCount = 0;
   var a = c.actions[i];
+  st.lastCause = "action";
   st.used[i] = true;
   push(id,"me","（"+a.label+"）");
   st.turns++;
@@ -388,15 +391,22 @@ function doAction(i){
 function showEnding(id){
   var c = CHARS[id], st = state[id];
   var clear = st.ended === "clear";
+  var alt = !clear && c.overAlt && c.overAlt[st.lastCause];
+  var vk = clear ? "clear" : (alt ? st.lastCause : "default");
+  var seen = {};
+  try { seen = JSON.parse(localStorage.getItem("minna-talk-endings")) || {}; } catch(e){}
+  seen[id + ":" + vk] = 1;
+  try { localStorage.setItem("minna-talk-endings", JSON.stringify(seen)); } catch(e){}
+  var badSeen = ["default","reject","jealous","idle"].filter(function(k){ return seen[id+":"+k]; }).length;
   document.body.classList.remove("danger","danger-hard");
   var card = $("endcard");
   card.className = "endcard " + (clear ? "clear" : "over");
   card.innerHTML =
     '<figure class="endimg"><img src="'+c.img+'" alt="'+esc(c.alt)+'" style="object-position:'+c.pos+'" /></figure>'
-    + '<div class="kind">'+(clear ? "★ CLEAR ★" : "✕ GAME OVER ✕")+'</div>'
-    + '<h2>'+esc(clear ? c.clearTitle : c.overTitle)+'</h2>'
-    + '<div class="scene">'+esc(fill(clear ? c.clearScene : c.overScene, id))+'</div>'
-    + '<div class="stats">'+c.goodLabel+' '+st.good+' / '+c.badLabel+' '+st.bad+' / '+c.subLabel+' '+st.sub+' ・ '+st.turns+'回のやり取り</div>'
+    + '<div class="kind">'+(clear ? "★ CLEAR ★" : "✕ BAD END ✕")+'</div>'
+    + '<h2>'+esc(clear ? c.clearTitle : alt ? alt.t : c.overTitle)+'</h2>'
+    + '<div class="scene">'+esc(fill(clear ? c.clearScene : alt ? alt.s : c.overScene, id))+'</div>'
+    + '<div class="stats">'+c.goodLabel+' '+st.good+' / '+c.badLabel+' '+st.bad+' / '+c.subLabel+' '+st.sub+' ・ '+st.turns+'回のやり取り'+(clear ? '' : '<br>バッドエンド回収 '+badSeen+' / '+BAD_VARIANTS)+'</div>'
     + '<div class="btns"><button class="primary" id="end-retry">リトライする</button>'
     + '<button id="end-close">タブに戻る</button></div>';
   $("ending").className = "show";
@@ -405,6 +415,17 @@ function showEnding(id){
   renderAll();
   $("end-retry").focus();
   toast(clear ? "<b>"+c.short+"</b> 編クリア！" : "<b>"+c.short+"</b> との関係が破綻した…");
+}
+
+function showBonus(){
+  var card = $("endcard");
+  card.className = "endcard clear";
+  card.innerHTML = '<div class="kind">★ BONUS ★</div><h2>'+esc(BONUS_TITLE)+'</h2>'
+    + '<div class="scene">'+esc(BONUS_SCENE)+'</div>'
+    + '<div class="btns"><button class="primary" id="end-close">閉じる</button></div>';
+  $("ending").className = "show";
+  $("end-close").addEventListener("click", function(){ $("ending").className = ""; });
+  $("end-close").focus();
 }
 
 function retry(id){
@@ -450,6 +471,7 @@ function resetIdle(){
     if (st.ended || st.busy || document.hidden || !st.turns || st.idleCount >= 2 || $("ending").className){ resetIdle(); return; }
     st.idleCount = (st.idleCount||0) + 1; /* 放置だけで破綻しないよう2回まで */
     push(id,"them",pick(CHARS[id].idle));
+    st.lastCause = "idle";
     applyDelta(id,-2,4,0);
     toast("<b>"+CHARS[id].short+"</b> が返事を待っている…");
     if (!checkEnd(id)) resetIdle();

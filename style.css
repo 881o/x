@@ -417,3 +417,8 @@ body{ height:var(--app-h,100dvh); }
   .reset{ min-height:40px; padding:4px 12px; }
   .gbtn, .chip{ min-height:40px; }
 }
+
+/* 全員クリア特典ボタン */
+#allclear .bonus{ font:inherit; font-weight:800; font-size:13px; cursor:pointer; min-height:40px; margin-top:8px;
+  padding:6px 16px; border-radius:99px; border:1.5px solid #5c3a00; background:#fff8e6; color:#5c3a00; }
+#allclear .bonus:active{ transform:scale(.97); }
