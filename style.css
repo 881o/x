@@ -527,20 +527,10 @@ body{ height:var(--app-h,100dvh); }
   body:has(#input:focus) .sidebar .gimmick{ display:block; }
 }
 
-/* ===== スクロールバー：細く目立たなくする（普段は透明、操作中だけうっすら表示） ===== */
+/* ===== スクロールバーは非表示（ホイール・タッチ・キー操作でのスクロールは可能） ===== */
 html{ color-scheme:dark; }
-#log, .sidebar, .endcard{
-  scrollbar-width:thin;                              /* Firefox */
-  scrollbar-color:rgba(255,255,255,.16) transparent;
-}
-#log:hover, .sidebar:hover, .endcard:hover{
-  scrollbar-color:rgba(255,255,255,.32) transparent;
-}
-#log::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .endcard::-webkit-scrollbar{ width:6px; height:6px; }
-#log::-webkit-scrollbar-track, .sidebar::-webkit-scrollbar-track, .endcard::-webkit-scrollbar-track{ background:transparent; }
-#log::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb, .endcard::-webkit-scrollbar-thumb{
-  background:rgba(255,255,255,.16); border-radius:99px;
-}
-#log:hover::-webkit-scrollbar-thumb, .sidebar:hover::-webkit-scrollbar-thumb, .endcard:hover::-webkit-scrollbar-thumb{
-  background:rgba(255,255,255,.32);
-}
+#log, .sidebar, .endcard, body{ scrollbar-width:none; -ms-overflow-style:none; }
+#log::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .endcard::-webkit-scrollbar, body::-webkit-scrollbar{ display:none; }
+
+/* ギミックの無いキャラ（ハルト・湊）ではパネルを隠す */
+#gimmick[hidden]{ display:none !important; }

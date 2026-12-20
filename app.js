@@ -111,11 +111,6 @@ function renderGimmick(){
         }).join("")
       + (g.promiseBonus ? '<span class="gnote">全部守ったな。</span>'
                         : '<span class="gnote">全部守ると、ソウタが上機嫌になる</span>') + '</div>';
-  } else if (cur === "haruto"){
-    html = '<span class="gtitle">ハルトにちょっかい</span>'
-      + '<div class="gbody"><button class="gbtn" id="g-pet"'+dis+'>髪に触る</button>'
-      + '<span class="gchip'+(g.taps?" done":"")+'">触った回数 ' + g.taps + '</span>'
-      + '<span class="gnote">8回ごとにちょっかいを返してくる</span></div>';
   } else if (cur === "yuma"){
     var ear = st.bad>=75 ? "耳ぺたんこ" : st.bad>=55 ? "耳そわそわ" : "耳ぴんっ";
     var dur = (Date.now() < g.wagUntil) ? 0.22 : Math.max(0.35, 1.5 - st.good/100*1.05);
@@ -126,28 +121,15 @@ function renderGimmick(){
       + '<span class="gnote">しっぽの速さ＝安心度</span></span>'
       + '<span class="gchip'+(st.bad>=55?"":" done")+'">'+ear+'</span>'
       + '<button class="gbtn" id="g-wag"'+dis+'>しっぽを触る</button></div>';
-  } else if (cur === "minato"){
-    var stamps = [["food","飯"],["sleep","睡眠"],["water","水分"]];
-    html = '<span class="gtitle">お世話スタンプカード</span>'
-      + (g.cards ? ' <span class="gnote">'+g.cards+'枚目コンプリート済み</span>' : '')
-      + '<div class="gbody">' + stamps.map(function(sm){
-          var done = !!g.stamps[sm[0]];
-          return '<button class="gbtn" data-stamp="'+sm[0]+'"'+(done||st.ended?" disabled":"")+'>'
-            + (done?"✓ ":"")+sm[1]+'</button>';
-        }).join("")
-      + '<span class="gnote">全部押すと湊が甘やかしてくれる</span></div>';
   }
+  /* ハルト・湊はギミック無し：パネルごと隠す */
+  $("gimmick").hidden = !html;
   var key = cur + "|" + html;
   if (key === gimKey) return;
   gimKey = key;
   $("gimmick").innerHTML = html;
   var wag = $("g-wag");
   if (wag) wag.addEventListener("click", wagTail);
-  var pet = $("g-pet");
-  if (pet) pet.addEventListener("click", petHaruto);
-  Array.prototype.forEach.call(document.querySelectorAll("[data-stamp]"), function(b){
-    b.addEventListener("click", function(){ stampCard(b.getAttribute("data-stamp")); });
-  });
 }
 function wagTail(){
   var st = state.yuma;
@@ -162,30 +144,6 @@ function wagTail(){
     applyDelta("yuma",3,-2,3);
     checkEnd("yuma");
   }
-}
-function stampCard(key){
-  var st = state.minato;
-  if (st.ended || st.gim.stamps[key]) return;
-  resetIdle(); st.idleCount = 0;
-  st.gim.stamps[key] = true;
-  var lines = {food:"飯は食った。お前も食え、悠真。",
-    sleep:"寝たっての。……お前が離さねぇから二度寝だ。",
-    water:"飲んだ。これで満足か、駄犬。"};
-  push("minato","them",lines[key]);
-  applyDelta("minato",2,-1,2);
-  if (st.gim.stamps.food && st.gim.stamps.sleep && st.gim.stamps.water){
-    st.gim.cards++; st.gim.stamps = {};
-    setTimeout(function(){
-      if (state.minato !== st || st.ended) return;
-      push("minato","them","……全部揃ったな。しゃーないな、今日は好きにしろ、駄犬。");
-      applyDelta("minato",6,-4,0);
-      toast("<b>湊</b> のスタンプカード完成！");
-      checkEnd("minato");
-      if (cur==="minato") renderGimmick();
-    }, 700);
-  }
-  renderGimmick();
-  checkEnd("minato");
 }
 function checkPromise(id){
   if (id !== "souta") return;
@@ -528,18 +486,6 @@ function resetIdle(){
   }, 50000);
 }
 
-function petHaruto(){
-  var st = state.haruto;
-  if (st.ended || st.busy) return;
-  resetIdle(); st.idleCount = 0;
-  st.gim.taps++; save();
-  renderGimmick();
-  if (st.gim.taps % 8 === 0){
-    push("haruto","them", pick(["なに、構ってほしいの？ 羊飼いさん。","くすぐったいって。……ま、続けていいけど。"]));
-    applyDelta("haruto",3,-2,4);
-    checkEnd("haruto");
-  }
-}
 setInterval(function(){ if (cur==="souta") renderGimmick(); }, 30000);
 $("form").addEventListener("submit", function(e){
   e.preventDefault();
