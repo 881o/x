@@ -55,7 +55,7 @@ function renderTabs(){
       + '<span class="st">'+esc(moodOf(id))+'</span></button>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
-    t.addEventListener("click", function(){ switchTo(t.getAttribute("data-id")); });
+    t.addEventListener("click", function(){ switchTo(t.getAttribute("data-id")); setMenu(false); });
   });
   var allClear = ORDER.every(function(id){ return state[id].ended==="clear"; });
   $("allclear").className = allClear ? "show" : "";
@@ -215,7 +215,42 @@ function renderMeters(){
   document.body.classList.toggle("danger-hard", !st.ended && st.bad>=90);
   renderProfile();
   renderGimmick();
+  renderMobileBar();
 }
+
+/* スマホ用の上部バー：現在のキャラ・気分・ゲージを常に見せる */
+function renderMobileBar(){
+  var c = CHARS[cur], st = state[cur], face = $("mb-face");
+  if (face.getAttribute("data-id") !== cur){
+    face.setAttribute("data-id", cur);
+    face.src = c.img; face.style.objectPosition = c.pos;
+  }
+  $("mb-name").textContent = c.short;
+  $("mb-mood").textContent = moodOf(cur);
+  $("mb-good").style.width = st.good + "%";
+  $("mb-bad").style.width = st.bad + "%";
+  $("mb-meters").setAttribute("aria-label", c.goodLabel + " " + st.good + " / " + c.badLabel + " " + st.bad);
+}
+
+/* スマホ用メニュー（ドロワー）の開閉 */
+function setMenu(open){
+  var was = document.body.classList.contains("menu-open");
+  if (open === was) return;
+  document.body.classList.toggle("menu-open", open);
+  $("menubtn").setAttribute("aria-expanded", String(open));
+  if (open) $("menu-close").focus({preventScroll:true});
+  else $("menubtn").focus({preventScroll:true});
+}
+$("menubtn").addEventListener("click", function(){ setMenu(!document.body.classList.contains("menu-open")); });
+$("menu-close").addEventListener("click", function(){ setMenu(false); });
+$("scrim").addEventListener("click", function(){ setMenu(false); });
+window.addEventListener("resize", function(){
+  /* PC 幅に広げたらメニューの開状態を解除する */
+  if (getComputedStyle($("menubtn")).display === "none" && document.body.classList.contains("menu-open")){
+    document.body.classList.remove("menu-open");
+    $("menubtn").setAttribute("aria-expanded", "false");
+  }
+});
 
 function renderLog(){
   var st = state[cur];
@@ -524,6 +559,7 @@ $("reset").addEventListener("click", function(){
 });
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && $("ending").className){ $("ending").className = ""; renderAll(); }
+  else if (e.key === "Escape" && document.body.classList.contains("menu-open")) setMenu(false);
 });
 window.addEventListener("pagehide", save);
 if (!load()) ORDER.forEach(function(id){

@@ -17,10 +17,12 @@
 </head>
 <body data-char="souta">
 <div id="edge"></div>
+<div id="scrim" aria-hidden="true"></div>
 <div class="layout">
-  <aside class="sidebar" aria-label="ミッションとキャラクター">
+  <aside class="sidebar" id="sidebar" aria-label="ミッションとキャラクター">
     <header class="site-head">
       <h1 class="site-title">小説部チャット</h1>
+      <button type="button" class="menu-close" id="menu-close" aria-label="メニューを閉じる">×</button>
     </header>
     <nav class="tabs" id="tabs" role="tablist" aria-label="キャラクター切り替え"></nav>
     <div id="allclear">全員クリア達成 ― 神罪閣下製作委員会 小説部
@@ -48,6 +50,14 @@
     </div>
   </aside>
   <main class="chat">
+    <div class="mobilebar" id="mobilebar">
+      <button type="button" class="menubtn" id="menubtn" aria-controls="sidebar" aria-expanded="false"><span class="burger" aria-hidden="true"></span><span>メニュー</span></button>
+      <div class="mbinfo">
+        <img class="mbface" id="mb-face" src="image/souta.webp" alt="" />
+        <div class="mbtext"><span class="mbname" id="mb-name"></span><span class="mbmood" id="mb-mood"></span></div>
+      </div>
+      <div class="mbmeters" id="mb-meters" role="img"><span class="mbm good"><i id="mb-good"></i></span><span class="mbm bad"><i id="mb-bad"></i></span></div>
+    </div>
     <div id="log" aria-live="polite"></div>
     <div class="dock">
       <div id="ended-note"></div>
