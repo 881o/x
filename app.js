@@ -15,13 +15,14 @@ var INTENTS = [
   {k:"sad",     re:/寂しい|さみしい|つらい|辛い|泣|悲しい/, g:5,b:-3},
   {k:"question",re:/[？?]|どう思う|どうしよ|かな$/, g:2,b:0}
 ];
-var state = {};
-ORDER.forEach(function(id){
+function newState(id){
   var c = CHARS[id];
-  state[id] = { good:c.start.good, bad:c.start.bad, sub:c.start.sub,
+  return { good:c.start.good, bad:c.start.bad, sub:c.start.sub,
     log:[], ended:null, turns:0, lastAction:-1, eventDone:false, greeted:false,
     used:{}, gim:{taps:0, stamps:{}, cards:0, promiseBonus:false, wag:0, wagUntil:0} };
-});
+}
+var state = {};
+ORDER.forEach(function(id){ state[id] = newState(id); });
 var cur = "souta";
 var SAVE_KEY = "minna-talk-v1", idleTimer = null, lastDelta = null;
 
@@ -280,10 +281,26 @@ function save(){
 function load(){
   try {
     var d = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (!d || !ORDER.every(function(id){ var s = d.state[id]; return s && Array.isArray(s.log) && s.gim; })) return false;
-    state = d.state;
+    if (!d || !d.state) return false;
+    var fresh = {};
+    for (var i=0;i<ORDER.length;i++){
+      var id = ORDER[i], s = d.state[id];
+      if (!s || !Array.isArray(s.log)) return false;
+      var base = newState(id), m = {}, k;
+      for (k in base) m[k] = (s[k] === undefined || s[k] === null) ? base[k] : s[k];
+      ["good","bad","sub","turns"].forEach(function(key){
+        if (typeof m[key] !== "number" || isNaN(m[key])) m[key] = base[key];
+      });
+      if (m.ended !== "clear" && m.ended !== "over") m.ended = null;
+      if (typeof m.used !== "object") m.used = {};
+      m.gim = Object.assign({}, base.gim, (s.gim && typeof s.gim === "object") ? s.gim : {});
+      if (typeof m.gim.stamps !== "object" || !m.gim.stamps) m.gim.stamps = {};
+      m.log = m.log.filter(function(e){ return e && typeof e.text === "string" && (e.t==="sys"||e.t==="them"||e.t==="me"); });
+      m.busy = false;
+      fresh[id] = m;
+    }
+    state = fresh;
     if (CHARS[d.cur]) cur = d.cur;
-    ORDER.forEach(function(id){ state[id].busy = false; });
     return true;
   } catch(e){ return false; }
 }
@@ -466,9 +483,7 @@ function showBonus(){
 function retry(id){
   lastDelta = null;
   var c = CHARS[id];
-  state[id] = { good:c.start.good, bad:c.start.bad, sub:c.start.sub,
-    log:[], ended:null, turns:0, lastAction:-1, eventDone:false, greeted:true,
-    used:{}, gim:{taps:0, stamps:{}, cards:0, promiseBonus:false, wag:0, wagUntil:0} };
+  state[id] = newState(id); state[id].greeted = true;
   push(id,"sys","― 最初から ― あなたは"+c.player+"。");
   push(id,"them",c.intro);
   if (id===cur) renderAll(); else renderTabs();
@@ -562,14 +577,30 @@ document.addEventListener("keydown", function(e){
   else if (e.key === "Escape" && document.body.classList.contains("menu-open")) setMenu(false);
 });
 window.addEventListener("pagehide", save);
-if (!load()) ORDER.forEach(function(id){
-  push(id,"sys","あなたは"+CHARS[id].player+"。"+CHARS[id].goodLabel+"を100にすればクリア、"+CHARS[id].badLabel+"が100になると破綻する。");
-  push(id,"them",CHARS[id].intro);
-});
-document.body.setAttribute("data-char", cur);
-applyBg(cur);
-renderAll();
-resetIdle();
+function startNew(){
+  ORDER.forEach(function(id){
+    state[id] = newState(id);
+    push(id,"sys","あなたは"+CHARS[id].player+"。"+CHARS[id].goodLabel+"を100にすればクリア、"+CHARS[id].badLabel+"が100になると破綻する。");
+    push(id,"them",CHARS[id].intro);
+  });
+}
+try {
+  if (!load()) startNew();
+  document.body.setAttribute("data-char", cur);
+  applyBg(cur);
+  renderAll();
+  resetIdle();
+} catch (err) {
+  /* セーブデータが壊れていて起動できない場合は、捨てて初期状態からやり直す */
+  console.error(err);
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  cur = "souta"; meterFor = null; gimKey = "";
+  startNew();
+  document.body.setAttribute("data-char", cur);
+  applyBg(cur);
+  renderAll();
+  resetIdle();
+}
 /* 返信待ちの途中で閉じた場合は、返事を届ける */
 ORDER.forEach(function(id){
   var last = state[id].log[state[id].log.length-1];
