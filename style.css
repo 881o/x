@@ -336,12 +336,12 @@ body{ height:var(--app-h,100dvh); }
   padding-left:env(safe-area-inset-left,0px);
   padding-right:env(safe-area-inset-right,0px);
 }
-.chat{ height:var(--app-h,100dvh); }
 #ending{ padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px)); }
 
 /* サイドバー幅を画面幅に追従させる */
 @media (min-width:861px){
-  .layout{ grid-template-columns:clamp(280px,30vw,360px) minmax(0,1fr); }
+  .layout{ grid-template-columns:clamp(280px,30vw,360px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+  .chat{ height:100%; }
 }
 @media (min-width:1500px){
   .layout{ grid-template-columns:380px minmax(0,1fr); }
@@ -422,3 +422,36 @@ body{ height:var(--app-h,100dvh); }
 #allclear .bonus{ font:inherit; font-weight:800; font-size:13px; cursor:pointer; min-height:40px; margin-top:8px;
   padding:6px 16px; border-radius:99px; border:1.5px solid #5c3a00; background:#fff8e6; color:#5c3a00; }
 #allclear .bonus:active{ transform:scale(.97); }
+
+/* ===== レスポンシブ修正（追加） ===== */
+/* 横スクロールの発生を防ぎ、グリッドの子が内容幅で広がらないようにする */
+.sidebar{ overflow-x:hidden; }
+.sidebar .tabs{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tab{ min-width:0; }
+.tab .nm{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.meter .lb{ overflow:hidden; text-overflow:ellipsis; }
+
+@media (max-width:860px){
+  /* モバイル：上にサイドバー、下にチャット。チャットは残りの高さを使い、入力欄を必ず画面内に収める */
+  .layout{ grid-template-rows:auto minmax(0,1fr); overflow:hidden; }
+  .chat{ height:auto; min-height:0; }
+  .sidebar .tabs{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .sidebar{ overscroll-behavior:contain; }
+}
+
+/* 縦が短い端末：見出しを畳んでチャット領域を確保する */
+@media (max-width:860px) and (max-height:700px){
+  .site-head{ display:none; }
+  .sidebar{ max-height:calc(var(--app-h,100dvh) * .38); }
+}
+
+/* 横向きスマホ：2 カラム時にタブの列数を戻す */
+@media (max-height:520px) and (orientation:landscape){
+  .sidebar .tabs{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .site-head{ display:block; }
+}
+
+/* 大画面：メッセージが横に伸びすぎないようにする */
+@media (min-width:861px){
+  .msg{ max-width:min(82%,640px); }
+}
