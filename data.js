@@ -42,7 +42,7 @@ haruto:{
   overTitle:"つまんない",
   overScene:"退屈が限界を超えた。\n\n「ああ、つまんない」\n\nソウタがシャワーを浴びる15分。靴箱の奥の予備のスマホを手に、ハルトは静かに玄関を開けた。\n\n― ゲームオーバー ―"
 },
-sota:{
+souta:{
   name:["ソウタ"], short:"ソウタ", player:"ハルト", color:"#5b6ee1",
   img:"image/souta.webp", pos:"47% 28%", cap:"在宅の仕事をしながら、全部見てる",
   alt:"夜の玄関で鍵とスマホを手に静かに微笑むソウタのイラスト",
@@ -162,10 +162,10 @@ minato:{
   overScene:"悠真の不安が限界を超えた。\n\n「湊は俺だけのものだって、言ったのに……！」\n\n気づいたら、湊を抱え込むように引き寄せて、それきり離さなくなっていた。湊の「おい、落ち着け」という声も、もう届かない。\n平和な日常は、鎖の音と一緒に終わった。\n\n― ゲームオーバー ―"
 }
 };
-var ORDER = ["sota","haruto","yuma","minato"];
+var ORDER = ["souta","haruto","yuma","minato"];
 
 /* ===== バッドエンディング分岐：破綻した直前の行動で結末が変わる ===== */
-CHARS.sota.overAlt = {
+CHARS.souta.overAlt = {
   reject:{t:"一人にはしない", s:"「却下だ、と言ったはずだ」\n\n玄関の鍵が、静かに回った。\n「君が望もうと望むまいと、もう外には出さない」\n\n― BAD END ―"},
   jealous:{t:"全部、把握している", s:"「サヤ、だったか」\n\n画面には、{name}の全履歴が並んでいた。\n「君の交友関係は、今夜で整理する」\n\n― BAD END ―"},
   idle:{t:"沈黙の代償", s:"返事のない夜。ソウタは通知を切らずに、朝まで待ち続けた。\n\n「黙るなと言った」\n\n扉を開けたとき、その目に迷いはなかった。\n\n― BAD END ―"}
@@ -194,7 +194,7 @@ var BONUS_SCENE = "神社の石段。ソウタはハルトの手首を、悠真�
 /* ===== セリフ追加 ===== */
 (function(){
   function add(id, extra){ Object.keys(extra).forEach(function(k){ Array.prototype.push.apply(CHARS[id].replies[k], extra[k]); }); }
-  add("sota",{
+  add("souta",{
     love:["……その言葉を録音しなかったことを、今、後悔している。","君の口から聞くと、論理が全部どうでもよくなる。"],
     jealous:["その名前を出すなら、覚悟の上だな。","……分かった。聞かなかったことにはしない。"],
     fallback:["君の話は、最後まで聞く。時間は全部、君にやる。","そうか。……それで、今日は何回僕を思い出した？"]
@@ -214,7 +214,7 @@ var BONUS_SCENE = "神社の石段。ソウタはハルトの手首を、悠真�
     jealous:["おい、俺の前で他人の名前出すな。……拗ねるぞ。","お前なぁ……そういうの、ほんとやめろ。"],
     fallback:["……ほら、座れ。話ならいくらでも聞いてやる。","ふーん。飯でも食いながら話せよ。"]
   });
-  CHARS.sota.idle.push("……電話に出ろ、ハルト。");
+  CHARS.souta.idle.push("……電話に出ろ、ハルト。");
   CHARS.haruto.idle.push("ソウタってば。俺、先に寝ちゃうよ？");
   CHARS.yuma.idle.push("湊、湊……？ ねえ、いるよね……？");
   CHARS.minato.idle.push("悠真、寝たのか？ ……起きろ、毛布かけてやる。");
