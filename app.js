@@ -18,8 +18,7 @@ var INTENTS = [
 function newState(id){
   var c = CHARS[id];
   return { good:c.start.good, bad:c.start.bad, sub:c.start.sub,
-    log:[], ended:null, turns:0, lastAction:-1, eventDone:false, greeted:false,
-    used:{}, gim:{taps:0, stamps:{}, cards:0, promiseBonus:false, wag:0, wagUntil:0} };
+    log:[], ended:null, turns:0, lastAction:-1, eventDone:false, greeted:false };
 }
 var state = {};
 ORDER.forEach(function(id){ state[id] = newState(id); });
@@ -64,7 +63,7 @@ function renderTabs(){
 }
 
 /* ゲージは一度だけ組み立て、以降は値だけ更新する（再構築でバーが飛ばないように） */
-var meterFor = null, gimKey = "";
+var meterFor = null;
 function meterHtml(cls){
   return '<div class="meter '+cls+'"><span class="lb"></span>'
     + '<span class="bar"><span class="fill"></span></span>'
@@ -91,65 +90,6 @@ function renderProfile(){
   $("p-you").textContent = "あなた：" + c.player;
   $("p-cap").textContent = c.cap;
 }
-function renderGimmick(){
-  var st = state[cur], g = st.gim, dis = st.ended ? " disabled" : "";
-  var html = "";
-  if (cur === "souta"){
-    var promises = [[0,"位置を報告"],[1,"写真を送る"],[3,"帰宅する"]];
-    html = '<span class="gtitle">ソウタとの約束リスト</span>'
-      + '<div class="gbody">' + promises.map(function(pr){
-          var done = !!st.used[pr[0]];
-          return '<span class="gchip'+(done?" done":"")+'">'+(done?"✓ ":"○ ")+pr[1]+'</span>';
-        }).join("")
-      + (g.promiseBonus ? '<span class="gnote">全部守ったな。</span>'
-                        : '<span class="gnote">全部守ると、ソウタが上機嫌になる</span>') + '</div>';
-  } else if (cur === "yuma"){
-    var ear = st.bad>=75 ? "耳ぺたんこ" : st.bad>=55 ? "耳そわそわ" : "耳ぴんっ";
-    var dur = (Date.now() < g.wagUntil) ? 0.22 : Math.max(0.35, 1.5 - st.good/100*1.05);
-    html = '<span class="gtitle">しっぽ＆耳チェック</span>'
-      + '<div class="gbody"><span class="tailwrap">'
-      + '<svg class="tail" width="30" height="30" viewBox="0 0 30 30" style="animation-duration:'+dur+'s" aria-hidden="true">'
-      + '<path d="M6 27 Q4 12 16 5 Q24 1 26 6 Q18 9 14 17 Q11 23 13 27 Z" fill="#5a4232"/></svg>'
-      + '<span class="gnote">しっぽの速さ＝安心度</span></span>'
-      + '<span class="gchip'+(st.bad>=55?"":" done")+'">'+ear+'</span>'
-      + '<button class="gbtn" id="g-wag"'+dis+'>しっぽを触る</button></div>';
-  }
-  /* ハルト・湊はギミック無し：パネルごと隠す */
-  $("gimmick").hidden = !html;
-  var key = cur + "|" + html;
-  if (key === gimKey) return;
-  gimKey = key;
-  $("gimmick").innerHTML = html;
-  var wag = $("g-wag");
-  if (wag) wag.addEventListener("click", wagTail);
-}
-function wagTail(){
-  var st = state.yuma;
-  if (st.ended) return;
-  resetIdle(); st.idleCount = 0;
-  st.gim.wag++; st.gim.wagUntil = Date.now() + 2600;
-  renderGimmick();
-  setTimeout(function(){ if (cur==="yuma") renderGimmick(); }, 2700);
-  if (st.gim.wag % 5 === 0){
-    push("yuma","them", pick(["……！ しっぽ、勝手にぶんぶんしちゃう。湊、もっと触って？",
-      "えへ……しっぽ触られると、安心するんだ。"]));
-    applyDelta("yuma",3,-2,3);
-    checkEnd("yuma");
-  }
-}
-function checkPromise(id){
-  if (id !== "souta") return;
-  var st = state.souta;
-  if (st.gim.promiseBonus || st.ended) return;
-  if (st.used[0] && st.used[1] && st.used[3]){
-    st.gim.promiseBonus = true;
-    push("souta","them","約束は全部守ったな。……今夜は僕のそばを離れるな。");
-    applyDelta("souta",7,-5,5);
-    toast("<b>ソウタ</b> の約束リスト達成！");
-    checkEnd("souta");
-  }
-  if (cur==="souta") renderGimmick();
-}
 function renderMeters(){
   var c = CHARS[cur], st = state[cur], box = $("meters");
   var d = lastDelta && lastDelta.id===cur ? lastDelta : null;
@@ -165,7 +105,6 @@ function renderMeters(){
   document.body.classList.toggle("danger", !st.ended && st.bad>=75);
   document.body.classList.toggle("danger-hard", !st.ended && st.bad>=90);
   renderProfile();
-  renderGimmick();
   renderMobileBar();
 }
 
@@ -242,9 +181,6 @@ function load(){
         if (typeof m[key] !== "number" || isNaN(m[key])) m[key] = base[key];
       });
       if (m.ended !== "clear" && m.ended !== "over") m.ended = null;
-      if (typeof m.used !== "object") m.used = {};
-      m.gim = Object.assign({}, base.gim, (s.gim && typeof s.gim === "object") ? s.gim : {});
-      if (typeof m.gim.stamps !== "object" || !m.gim.stamps) m.gim.stamps = {};
       m.log = m.log.filter(function(e){ return e && typeof e.text === "string" && (e.t==="sys"||e.t==="them"||e.t==="me"); });
       m.busy = false;
       fresh[id] = m;
@@ -372,13 +308,12 @@ function doAction(i){
   st.idleCount = 0;
   var a = c.actions[i];
   st.lastCause = "action";
-  st.used[i] = true;
   push(id,"me","（"+a.label+"）");
   st.turns++;
   var mul = (st.lastAction === i) ? 0.5 : 1; /* 連打は効きが鈍る */
   st.lastAction = i;
   reply(id, pick(a.lines), Math.round(a.g*mul), Math.round(a.b*mul), a.s, function(){
-    checkPromise(id); maybeEvent(id);
+    maybeEvent(id);
   });
 }
 
@@ -483,7 +418,7 @@ try {
   /* セーブデータが壊れていて起動できない場合は、捨てて初期状態からやり直す */
   console.error(err);
   try { localStorage.removeItem(SAVE_KEY); } catch(e){}
-  cur = "souta"; meterFor = null; gimKey = "";
+  cur = "souta"; meterFor = null;
   startNew();
   document.body.setAttribute("data-char", cur);
   applyBg(cur);

@@ -109,24 +109,6 @@
   .delta{ font-size:11px; font-weight:800; min-width:30px; }
   .delta.up{ color:var(--danger); } .delta.dn{ color:var(--accent-ink); }
 
-  .gimmick{
-    margin-top:10px; background:var(--surface); border:1.5px dashed var(--accent);
-    border-radius:16px; padding:10px 14px 11px; font-size:13px;
-  }
-  .gimmick .gtitle{ font-weight:800; font-size:13px; color:var(--accent-ink); }
-  .gimmick .gbody{ margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .gimmick .gnote{ color:var(--sub); font-size:12px; }
-  .gchip{ padding:4px 11px; border-radius:99px; border:1px solid var(--line); color:var(--sub); font-weight:700; }
-  .gchip.done{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); }
-  .gbtn{ font:inherit; font-size:13px; font-weight:700; cursor:pointer; min-height:36px;
-    padding:6px 14px; border-radius:99px; border:1.5px solid var(--accent);
-    background:var(--accent-soft); color:var(--accent-ink); }
-  .gbtn:active{ transform:scale(.96); }
-  .gbtn:disabled{ opacity:.45; }
-  .tailwrap{ display:inline-flex; align-items:center; gap:6px; }
-  .tail{ display:inline-block; transform-origin:15% 90%; animation:wag .8s ease-in-out infinite alternate; }
-  @keyframes wag{ from{ transform:rotate(-16deg); } to{ transform:rotate(22deg); } }
-  @media (prefers-reduced-motion: reduce){ .tail{ animation:none; } }
   main{ flex:1; min-height:0; display:flex; flex-direction:column; max-width:760px; width:100%; margin:0 auto; padding:0 12px; }
   #log{ flex:1; overflow-y:auto; padding:14px 2px 8px; display:flex; flex-direction:column; gap:9px; scroll-behavior:smooth; }
   .msg{ max-width:82%; padding:9px 13px; border-radius:18px; font-size:15px; line-height:1.65;
@@ -251,7 +233,6 @@ body{ display:block; padding-bottom:0; overflow:hidden; background:#171512; colo
 .sidebar .tabs{ grid-template-columns:1fr 1fr; gap:8px; margin:0 0 14px; }
 .sidebar .panel{ display:flex; flex-direction:column; gap:12px; }
 .sidebar .card{ margin:0; }
-.sidebar .gimmick{ margin:0; }
 .chat{ position:relative; display:flex; flex-direction:column; min-width:0; height:100dvh; overflow:hidden; isolation:isolate; }
 .chat::before{
   content:""; position:absolute; inset:-28px; z-index:-2;
@@ -314,7 +295,6 @@ body{ padding-top:0; }
 .chat #log > :not(:last-child){ animation:none; }
 @media (max-width:860px){
   .sidebar{ padding-top:calc(12px + env(safe-area-inset-top,0px)); }
-  body:has(#input:focus) .sidebar .gimmick{ display:none; }
 }
 
 /* ===== ゲージの安定化 ===== */
@@ -353,7 +333,6 @@ body{ height:var(--app-h,100dvh); }
 @media (min-width:600px) and (max-width:860px){
   .sidebar .panel{ flex-direction:row; align-items:stretch; }
   .sidebar .card{ flex:1.4 1 0; min-width:0; }
-  .sidebar .gimmick{ flex:1 1 0; min-width:0; }
 }
 
 /* スマホ縦 */
@@ -373,7 +352,7 @@ body{ height:var(--app-h,100dvh); }
   .sidebar{ max-height:none; padding:calc(10px + env(safe-area-inset-top,0px)) 10px 14px; border-right:1px solid rgba(255,255,255,.10); border-bottom:0; }
   .sidebar .tabs{ grid-template-columns:1fr 1fr; margin-bottom:10px; }
   .sidebar .panel{ flex-direction:column; }
-  .sidebar .card, .sidebar .gimmick{ flex:none; }
+  .sidebar .card{ flex:none; }
   .site-title{ font-size:17px; }
   .site-head{ margin-bottom:8px; }
   .chat{ height:auto; }
@@ -415,7 +394,7 @@ body{ height:var(--app-h,100dvh); }
 /* タッチ端末：押しやすいサイズに */
 @media (pointer:coarse){
   .reset{ min-height:40px; padding:4px 12px; }
-  .gbtn, .chip{ min-height:40px; }
+  .chip{ min-height:40px; }
 }
 
 /* 全員クリア特典ボタン */
@@ -520,11 +499,10 @@ body{ height:var(--app-h,100dvh); }
   .sidebar .tab{ min-height:64px; padding:8px 4px; }
   .sidebar .tab .st{ display:block; }
   .sidebar .panel{ flex-direction:column; }
-  .sidebar .card, .sidebar .gimmick{ flex:none; }
+  .sidebar .card{ flex:none; }
   .sidebar .pcap, .meters .goal{ display:block; }
   body:has(#input:focus) .sidebar .meters,
   body:has(#input:focus) .sidebar .pcap{ display:block; }
-  body:has(#input:focus) .sidebar .gimmick{ display:block; }
 }
 
 /* ===== スクロールバーは非表示（ホイール・タッチ・キー操作でのスクロールは可能） ===== */
@@ -533,7 +511,6 @@ html{ color-scheme:dark; }
 #log::-webkit-scrollbar, .sidebar::-webkit-scrollbar, .endcard::-webkit-scrollbar, body::-webkit-scrollbar{ display:none; }
 
 /* ギミックの無いキャラ（ハルト・湊）ではパネルを隠す */
-#gimmick[hidden]{ display:none !important; }
 
 /* ピンチ・ダブルタップのズームを無効化 */
 html, body{ touch-action:pan-x pan-y; }
