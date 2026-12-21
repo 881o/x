@@ -91,20 +91,12 @@ function renderProfile(){
   $("p-you").textContent = "あなた：" + c.player;
   $("p-cap").textContent = c.cap;
 }
-function curfewText(){
-  var now = new Date(), limit = new Date(now);
-  limit.setHours(21,0,0,0);
-  if (now.getHours() < 5) limit.setDate(limit.getDate()-1); /* 深夜は前日の門限超過 */
-  var diff = Math.round((limit - now)/60000);
-  if (diff >= 0) return "門限21:00まで あと" + Math.floor(diff/60) + "時間" + (diff%60) + "分";
-  return "門限21:00を " + Math.floor(-diff/60) + "時間" + (-diff%60) + "分 過ぎてる…";
-}
 function renderGimmick(){
   var st = state[cur], g = st.gim, dis = st.ended ? " disabled" : "";
   var html = "";
   if (cur === "souta"){
-    var promises = [[0,"位置を報告"],[1,"写真を送る"],[3,"門限を守って帰宅"]];
-    html = '<span class="gtitle">ソウタとの約束リスト</span> <span class="gnote">' + curfewText() + '</span>'
+    var promises = [[0,"位置を報告"],[1,"写真を送る"],[3,"帰宅する"]];
+    html = '<span class="gtitle">ソウタとの約束リスト</span>'
       + '<div class="gbody">' + promises.map(function(pr){
           var done = !!st.used[pr[0]];
           return '<span class="gchip'+(done?" done":"")+'">'+(done?"✓ ":"○ ")+pr[1]+'</span>';
@@ -278,9 +270,11 @@ function renderDock(){
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function(b){
     b.addEventListener("click", function(){ send(b.getAttribute("data-s")); });
   });
+  /* 完了後は入力欄と選択ボタンを隠す */
+  ["form","actions","chips"].forEach(function(k){ $(k).style.display = st.ended ? "none" : ""; });
   $("input").disabled = !!st.ended;
   $("send").disabled = !!(st.ended || st.busy);
-  $("input").placeholder = st.ended ? "完了済み" : CHARS[cur].short+"にメッセージを送る";
+  $("input").placeholder = CHARS[cur].short+"にメッセージを送る";
   var note = $("ended-note");
   if (st.ended){
     note.style.display = "block";
@@ -299,16 +293,6 @@ function applyDelta(id,g,b,s){
   renderTabs();
   save();
   setTimeout(function(){ if (lastDelta === dl){ lastDelta=null; if(id===cur) renderMeters(); } }, 2600);
-}
-
-function checkEnd(id){
-  var st = state[id];
-  if (st.ended) return false;
-  if (st.bad >= 100){ st.ended = "over"; }
-  else if (st.good >= 100){ st.ended = "clear"; }
-  else return false;
-  setTimeout(function(){ if (state[id] === st) showEnding(id); }, 900);
-  return true;
 }
 
 function reply(id, text, g, b, s, after){
@@ -398,46 +382,6 @@ function doAction(i){
   });
 }
 
-function showEnding(id){
-  var c = CHARS[id], st = state[id];
-  var clear = st.ended === "clear";
-  var alt = !clear && c.overAlt && c.overAlt[st.lastCause];
-  var vk = clear ? "clear" : (alt ? st.lastCause : "default");
-  var seen = {};
-  try { seen = JSON.parse(localStorage.getItem("minna-talk-endings")) || {}; } catch(e){}
-  seen[id + ":" + vk] = 1;
-  try { localStorage.setItem("minna-talk-endings", JSON.stringify(seen)); } catch(e){}
-  var badSeen = ["default","reject","jealous","idle"].filter(function(k){ return seen[id+":"+k]; }).length;
-  document.body.classList.remove("danger","danger-hard");
-  var card = $("endcard");
-  card.className = "endcard " + (clear ? "clear" : "over");
-  card.innerHTML =
-    '<figure class="endimg"><img src="'+c.img+'" alt="'+esc(c.alt)+'" style="object-position:'+c.pos+'" /></figure>'
-    + '<div class="kind">'+(clear ? "★ CLEAR ★" : "✕ BAD END ✕")+'</div>'
-    + '<h2>'+esc(clear ? c.clearTitle : alt ? alt.t : c.overTitle)+'</h2>'
-    + '<div class="scene">'+esc(fill(clear ? c.clearScene : alt ? alt.s : c.overScene, id))+'</div>'
-    + '<div class="stats">'+c.goodLabel+' '+st.good+' / '+c.badLabel+' '+st.bad+' / '+c.subLabel+' '+st.sub+' ・ '+st.turns+'回のやり取り'+(clear ? '' : '<br>バッドエンド回収 '+badSeen+' / '+BAD_VARIANTS)+'</div>'
-    + '<div class="btns"><button class="primary" id="end-retry">リトライする</button>'
-    + '<button id="end-close">タブに戻る</button></div>';
-  $("ending").className = "show";
-  $("end-retry").addEventListener("click", function(){ $("ending").className=""; retry(id); });
-  $("end-close").addEventListener("click", function(){ $("ending").className=""; renderAll(); });
-  renderAll();
-  $("end-retry").focus();
-  toast(clear ? "<b>"+c.short+"</b> 編クリア！" : "<b>"+c.short+"</b> との関係が破綻した…");
-}
-
-function showBonus(){
-  var card = $("endcard");
-  card.className = "endcard clear";
-  card.innerHTML = '<div class="kind">★ BONUS ★</div><h2>'+esc(BONUS_TITLE)+'</h2>'
-    + '<div class="scene">'+esc(BONUS_SCENE)+'</div>'
-    + '<div class="btns"><button class="primary" id="end-close">閉じる</button></div>';
-  $("ending").className = "show";
-  $("end-close").addEventListener("click", function(){ $("ending").className = ""; });
-  $("end-close").focus();
-}
-
 function retry(id){
   lastDelta = null;
   var c = CHARS[id];
@@ -486,7 +430,6 @@ function resetIdle(){
   }, 50000);
 }
 
-setInterval(function(){ if (cur==="souta") renderGimmick(); }, 30000);
 $("form").addEventListener("submit", function(e){
   e.preventDefault();
   if (send($("input").value)) $("input").value = "";
@@ -591,3 +534,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:"){
   vv.addEventListener("scroll", sync);
   sync();
 })();
+
+/* iOS Safari は user-scalable=no を無視するので、ピンチ操作を直接止める */
+["gesturestart","gesturechange"].forEach(function(t){
+  document.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false});
+});

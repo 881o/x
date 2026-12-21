@@ -534,3 +534,6 @@ html{ color-scheme:dark; }
 
 /* ギミックの無いキャラ（ハルト・湊）ではパネルを隠す */
 #gimmick[hidden]{ display:none !important; }
+
+/* ピンチ・ダブルタップのズームを無効化 */
+html, body{ touch-action:pan-x pan-y; }

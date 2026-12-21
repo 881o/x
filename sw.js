@@ -1,7 +1,7 @@
 "use strict";
 /* ネットワークファースト：通信できれば最新版、失敗や4秒超過ならキャッシュ。 */
-const CACHE = "shosetsubu-chat-v2";
-const ASSETS = ["./", "index.html", "style.css", "data.js", "app.js", "manifest.webmanifest", "image/icon.png", "image/souta.webp", "image/haruto.webp", "image/yuma.webp", "image/minato.webp"];
+const CACHE = "shosetsubu-chat-v3";
+const ASSETS = ["./", "index.html", "style.css", "data.js", "end.js", "app.js", "manifest.webmanifest", "image/icon.png", "image/souta.webp", "image/haruto.webp", "image/yuma.webp", "image/minato.webp"];
 
 /* fetch で受け取った本文は解凍済みなので、圧縮系ヘッダを残したまま
    キャッシュすると、キャッシュから返したときに画像などが壊れる。 */
