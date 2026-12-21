@@ -1,12 +1,9 @@
 "use strict";
 /* ===== エンディング =====
-   クリア・バッドエンド・番外編の文章と表示処理はすべてこのファイル。
-   文章中の \n は改行、{name} はプレイヤー名に置き換わる。
-
    clearTitle / clearScene : クリア
    overTitle  / overScene  : 通常のバッドエンド
    overAlt                 : 直前の行動で変わるバッドエンド
-     reject=拒絶する発言  jealous=嫉妬させる発言  idle=放置 */
+   reject=拒絶する発言  jealous=嫉妬させる発言  idle=放置 */
 
 var ENDINGS = {
 
